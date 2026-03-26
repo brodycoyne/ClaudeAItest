@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Financial Freedom Calculators</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f0e;
+    --surface: #151918;
+    --surface2: #1c211f;
+    --border: #2a3330;
+    --accent: #a8e6b0;
+    --accent2: #6dbf7e;
+    --accent-dim: rgba(168,230,176,0.12);
+    --text: #e8ede9;
+    --text-muted: #7a9180;
+    --text-dim: #4a6057;
+    --danger: #e8826a;
+    --gold: #d4b483;
+  }
+
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  header {
+    padding: 3rem 2rem 2rem;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-eyebrow {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--accent2);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 400;
+    line-height: 1.15;
+  }
+
+  header h1 em { font-style: italic; color: var(--accent); }
+
+  header p {
+    margin-top: 1rem;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+  }
+
+  .tabs {
+    display: flex;
+    justify-content: center;
+    padding: 2rem 2rem 0;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 0.9rem 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab-btn:first-child { border-radius: 6px 0 0 0; }
+  .tab-btn:last-child { border-radius: 0 6px 0 0; border-left: none; }
+
+  .tab-btn.active {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border-color: var(--accent2);
+    border-bottom-color: transparent;
+  }
+
+  .tab-btn:hover:not(.active) {
+    background: var(--surface2);
+    color: var(--text);
+  }
+
+  .calc-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 2rem 4rem;
+  }
+
+  .calc-panel {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 1px solid var(--accent2);
+    border-radius: 0 0 12px 12px;
+    padding: 2.5rem;
+  }
+
+  .calc-panel.active { display: block; }
+
+  .panel-intro {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .panel-intro h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+    margin-bottom: 0.5rem;
+  }
+
+  .panel-intro p {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.7;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+  }
+
+  @media (max-width: 560px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .calc-panel { padding: 1.5rem; }
+  }
+
+  .field { display: flex; flex-direction: column; gap: 0.45rem; }
+
+  .field label {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .field .hint {
+    font-size: 0.62rem;
+    color: var(--text-dim);
+  }
+
+  .input-wrap { position: relative; }
+
+  .input-wrap .prefix {
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-dim);
+    font-size: 0.8rem;
+    pointer-events: none;
+  }
+
+  .input-wrap .suffix {
+    position: absolute;
+    right: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-dim);
+    font-size: 0.75rem;
+    pointer-events: none;
+  }
+
+  input[type="number"], select {
+    width: 100%;
+    padding: 0.75rem 2.5rem 0.75rem 1.8rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    -moz-appearance: textfield;
+  }
+
+  select { padding-left: 1rem; cursor: pointer; }
+
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  input[type="number"]:focus, select:focus {
+    outline: none;
+    border-color: var(--accent2);
+  }
+
+  .no-prefix input[type="number"] { padding-left: 1rem; }
+
+  .slider-field { grid-column: 1 / -1; }
+
+  input[type="range"] {
+    width: 100%;
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    outline: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    margin-top: 0.5rem;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    cursor: pointer;
+  }
+
+  .range-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.6rem;
+    color: var(--text-dim);
+    margin-top: 0.3rem;
+  }
+
+  .calc-btn {
+    width: 100%;
+    padding: 1rem;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-bottom: 2rem;
+  }
+
+  .calc-btn:hover { background: #c0f0ca; }
+
+  .results {
+    display: none;
+    border-top: 1px solid var(--border);
+    padding-top: 2rem;
+  }
+
+  .results.show { display: block; }
+
+  .results-header {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 1.5rem;
+  }
+
+  .result-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .result-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+  }
+
+  .result-card.primary {
+    border-color: var(--accent2);
+    background: var(--accent-dim);
+  }
+
+  .result-card .card-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.6rem;
+  }
+
+  .result-card .card-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .result-card.primary .card-value { color: var(--accent); }
+
+  .result-card .card-sub {
+    font-size: 0.62rem;
+    color: var(--text-dim);
+    margin-top: 0.4rem;
+  }
+
+  .status-msg {
+    background: var(--surface2);
+    border-left: 3px solid var(--accent2);
+    padding: 1rem 1.25rem;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+
+  .status-msg.warn { border-color: var(--gold); }
+  .status-msg.bad  { border-color: var(--danger); }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.62rem;
+    color: var(--text-dim);
+    margin-bottom: 0.5rem;
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    transition: width 0.8s ease;
+  }
+
+  .growth-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.72rem;
+  }
+
+  .growth-table th {
+    text-align: left;
+    padding: 0.5rem 0.75rem;
+    color: var(--text-dim);
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .growth-table td {
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid rgba(42,51,48,0.5);
+    color: var(--text-muted);
+  }
+
+  .growth-table tr:last-child td { border-bottom: none; }
+  .growth-table tr:hover td { background: var(--surface2); color: var(--text); }
+  .growth-table .highlight td { color: var(--accent); }
+
+  .table-wrap {
+    max-height: 280px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-top: 1rem;
+  }
+
+  footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-dim);
+    font-size: 0.65rem;
+    border-top: 1px solid var(--border);
+    line-height: 1.8;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="header-eyebrow">Financial Freedom Tools</p>
+  <h1>Plan your path to<br><em>financial independence</em></h1>
+  <p>CoastFI &amp; Roth IRA calculators — built for clarity</p>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" id="btn-coast">CoastFI Calculator</button>
+  <button class="tab-btn" id="btn-roth">Roth IRA Calculator</button>
+</div>
+
+<div class="calc-container">
+
+  <div class="calc-panel active" id="panel-coast">
+    <div class="panel-intro">
+      <h2>CoastFI Calculator</h2>
+      <p>CoastFI is the point where your invested assets will grow to your retirement goal on their own — no more contributions needed. Once you hit CoastFI, you only need to cover living expenses.</p>
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Current Age</label>
+        <div class="input-wrap no-prefix">
+          <input type="number" id="c-age" value="30" min="18" max="70">
+          <span class="suffix">yrs</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Retirement Age</label>
+        <div class="input-wrap no-prefix">
+          <input type="number" id="c-retire" value="65" min="40" max="80">
+          <span class="suffix">yrs</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Current Savings</label>
+        <div class="input-wrap">
+          <span class="prefix">$</span>
+          <input type="number" id="c-savings" value="50000" min="0">
+        </div>
+      </div>
+      <div class="field">
+        <label>Annual Expenses (today)</label>
+        <div class="input-wrap">
+          <span class="prefix">$</span>
+          <input type="number" id="c-expenses" value="50000" min="0">
+          <span class="suffix">/yr</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Safe Withdrawal Rate</label>
+        <div class="input-wrap no-prefix">
+          <input type="number" id="c-swr" value="4" min="1" max="10" step="0.1">
+          <span class="suffix">%</span>
+        </div>
+        <span class="hint">Typically 3.5–4% (the "4% rule")</span>
+      </div>
+      <div class="field">
+        <label>Inflation Rate</label>
+        <div class="input-wrap no-prefix">
+          <input type="number" id="c-inflation" value="3" min="0" max="10" step="0.1">
+          <span class="suffix">%</span>
+        </div>
+      </div>
+      <div class="field slider-field">
+        <label>Expected Annual Return: <span id="c-return-label" style="color:var(--accent)">7%</span></label>
+        <input type="range" id="c-return" min="3" max="12" step="0.5" value="7">
+        <div class="range-labels"><span>3% (conservative)</span><span>12% (aggressive)</span></div>
+      </div>
+    </div>
+    <button class="calc-btn" id="btn-calc-coast">Calculate CoastFI Number</button>
+    <div class="results" id="coast-results">
+      <p class="results-header">// Your CoastFI Analysis</p>
+      <div class="result-cards" id="coast-cards"></div>
+      <div id="coast-status"></div>
+      <div id="coast-progress"></div>
+    </div>
+  </div>
+
+  <div class="calc-panel" id="panel-roth">
+    <div class="panel-intro">
+      <h2>Roth IRA Calculator</h2>
+      <p>A Roth IRA grows <em style="color:var(--gold)">tax-free</em>. You contribute after-tax dollars now, and all future growth and qualified withdrawals are completely tax-free.</p>
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Current Age</label>
+        <div class="input-wrap no-prefix">
+          <input type="number" id="r-age" value="28" min="18" max="70">
+          <span class="suffix">yrs</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Retirement Age</label>
+        <div class="input-wrap no-prefix">
+          <input type="number" id="r-retire" value="65" min="40" max="80">
+          <span class="suffix">yrs</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Current Roth Balance</label>
+        <div class="input-wrap">
+          <span class="prefix">$</span>
+          <input type="number" id="r-balance" value="10000" min="0">
+        </div>
+      </div>
+      <div class="field">
+        <label>Annual Contribution</label>
+        <div class="input-wrap">
+          <span class="prefix">$</span>
+          <input type="number" id="r-contrib" value="7000" min="0">
+          <span class="suffix">/yr</span>
+        </div>
+        <span class="hint">2024 max: $7,000 (under 50)</span>
+      </div>
+      <div class="field">
+        <label>Annual Income</label>
+        <div class="input-wrap">
+          <span class="prefix">$</span>
+          <input type="number" id="r-income" value="80000" min="0">
+        </div>
+        <span class="hint">Single filer phase-out: $146k–$161k</span>
+      </div>
+      <div class="field">
+        <label>Filing Status</label>
+        <select id="r-filing">
+          <option value="single">Single</option>
+          <option value="mfj">Married Filing Jointly</option>
+          <option value="mfs">Married Filing Separately</option>
+        </select>
+      </div>
+      <div class="field slider-field">
+        <label>Expected Annual Return: <span id="r-return-label" style="color:var(--accent)">7%</span></label>
+        <input type="range" id="r-return" min="3" max="12" step="0.5" value="7">
+        <div class="range-labels"><span>3% (conservative)</span><span>12% (aggressive)</span></div>
+      </div>
+    </div>
+    <button class="calc-btn" id="btn-calc-roth">Calculate Roth IRA Growth</button>
+    <div class="results" id="roth-results">
+      <p class="results-header">// Your Roth IRA Projection</p>
+      <div id="roth-eligibility" style="margin-bottom:1.5rem"></div>
+      <div class="result-cards" id="roth-cards"></div>
+      <div id="roth-table-wrap"></div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  For educational purposes only. Not financial advice. Consult a qualified financial advisor before making investment decisions.
+</footer>
+
+<script>
+function fmt(n) {
+  if (n >= 1e6) return '$' + (n / 1e6).toFixed(2) + 'M';
+  return '$' + Math.round(n).toLocaleString();
+}
+
+document.getElementById('btn-coast').onclick = function() {
+  document.getElementById('btn-coast').classList.add('active');
+  document.getElementById('btn-roth').classList.remove('active');
+  document.getElementById('panel-coast').classList.add('active');
+  document.getElementById('panel-roth').classList.remove('active');
+};
+
+document.getElementById('btn-roth').onclick = function() {
+  document.getElementById('btn-roth').classList.add('active');
+  document.getElementById('btn-coast').classList.remove('active');
+  document.getElementById('panel-roth').classList.add('active');
+  document.getElementById('panel-coast').classList.remove('active');
+};
+
+document.getElementById('c-return').oninput = function() {
+  document.getElementById('c-return-label').textContent = this.value + '%';
+};
+
+document.getElementById('r-return').oninput = function() {
+  document.getElementById('r-return-label').textContent = this.value + '%';
+};
+
+document.getElementById('btn-calc-coast').onclick = function() {
+  var age      = parseFloat(document.getElementById('c-age').value);
+  var retire   = parseFloat(document.getElementById('c-retire').value);
+  var savings  = parseFloat(document.getElementById('c-savings').value);
+  var expenses = parseFloat(document.getElementById('c-expenses').value);
+  var swr      = parseFloat(document.getElementById('c-swr').value) / 100;
+  var inflation= parseFloat(document.getElementById('c-inflation').value) / 100;
+  var ret      = parseFloat(document.getElementById('c-return').value) / 100;
+  var years    = retire - age;
+
+  if (years <= 0) { alert('Retirement age must be greater than current age.'); return; }
+
+  var futureExpenses = expenses * Math.pow(1 + inflation, years);
+  var fiNumber       = futureExpenses / swr;
+  var coastNum       = fiNumber / Math.pow(1 + ret, years);
+  var projected      = savings * Math.pow(1 + ret, years);
+  var pct            = Math.min((savings / coastNum) * 100, 100);
+  var hasCoasted     = savings >= coastNum;
+
+  document.getElementById('coast-cards').innerHTML =
+    '<div class="result-card primary"><div class="card-label">Your CoastFI Number</div><div class="card-value">' + fmt(coastNum) + '</div><div class="card-sub">needed now to coast</div></div>' +
+    '<div class="result-card"><div class="card-label">FIRE Number</div><div class="card-value">' + fmt(fiNumber) + '</div><div class="card-sub">at age ' + retire + '</div></div>' +
+    '<div class="result-card"><div class="card-label">Projected at Retirement</div><div class="card-value">' + fmt(projected) + '</div><div class="card-sub">current savings only</div></div>' +
+    '<div class="result-card"><div class="card-label">Years to Retirement</div><div class="card-value">' + years + '</div><div class="card-sub">at ' + (ret*100) + '% return</div></div>';
+
+  document.getElementById('coast-status').innerHTML = hasCoasted
+    ? '<div class="status-msg">You have already hit CoastFI! Your savings will grow to ' + fmt(projected) + ' by age ' + retire + ', exceeding your target of ' + fmt(fiNumber) + '.</div>'
+    : '<div class="status-msg warn">You need ' + fmt(coastNum - savings) + ' more to reach CoastFI. After that, no more retirement contributions needed.</div>';
+
+  document.getElementById('coast-progress').innerHTML =
+    '<div class="progress-label"><span>Progress to CoastFI</span><span style="color:var(--accent)">' + pct.toFixed(1) + '%</span></div>' +
+    '<div class="progress-bar"><div class="progress-fill" id="coast-fill" style="width:0%"></div></div>';
+
+  document.getElementById('coast-results').classList.add('show');
+  setTimeout(function() { document.getElementById('coast-fill').style.width = pct + '%'; }, 50);
+};
+
+document.getElementById('btn-calc-roth').onclick = function() {
+  var age    = parseFloat(document.getElementById('r-age').value);
+  var retire = parseFloat(document.getElementById('r-retire').value);
+  var bal    = parseFloat(document.getElementById('r-balance').value);
+  var contrib= parseFloat(document.getElementById('r-contrib').value);
+  var income = parseFloat(document.getElementById('r-income').value);
+  var filing = document.getElementById('r-filing').value;
+  var ret    = parseFloat(document.getElementById('r-return').value) / 100;
+  var years  = retire - age;
+
+  if (years <= 0) { alert('Retirement age must be greater than current age.'); return; }
+
+  var limits = { single: [146000, 161000], mfj: [230000, 240000], mfs: [0, 10000] };
+  var lo = limits[filing][0], hi = limits[filing][1];
+  var eligible = income <= hi;
+  var eligMsg, eligClass = '';
+
+  if (income > hi) {
+    eligClass = 'bad';
+    eligMsg = 'Your income exceeds the Roth IRA limit (' + fmt(lo) + ' to ' + fmt(hi) + '). Consider a Backdoor Roth IRA — consult a tax advisor.';
+  } else if (income > lo) {
+    eligClass = 'warn';
+    var maxC = Math.floor((1 - (income - lo) / (hi - lo)) * 7000 / 10) * 10;
+    eligMsg = 'Your income partially phases out your limit. Estimated max contribution: ~' + fmt(maxC) + '/yr.';
+  } else {
+    eligMsg = 'You are eligible for the full Roth IRA contribution ($7,000/yr in 2024).';
+  }
+
+  document.getElementById('roth-eligibility').innerHTML = '<div class="status-msg ' + eligClass + '">' + eligMsg + '</div>';
+
+  var value = bal, totalContrib = 0, rows = [];
+  for (var y = 1; y <= years; y++) {
+    value = (value + (eligible ? contrib : 0)) * (1 + ret);
+    totalContrib += eligible ? contrib : 0;
+    if (y === 1 || y % 5 === 0 || y === years) {
+      rows.push({ yr: y, age: age + y, value: value, contrib: totalContrib + bal });
+    }
+  }
+
+  var growth = value - totalContrib - bal;
+
+  document.getElementById('roth-cards').innerHTML =
+    '<div class="result-card primary"><div class="card-label">Balance at Retirement</div><div class="card-value">' + fmt(value) + '</div><div class="card-sub">at age ' + retire + '</div></div>' +
+    '<div class="result-card"><div class="card-label">Total Contributed</div><div class="card-value">' + fmt(totalContrib + bal) + '</div><div class="card-sub">over ' + years + ' years</div></div>' +
+    '<div class="result-card"><div class="card-label">Tax-Free Growth</div><div class="card-value">' + fmt(growth) + '</div><div class="card-sub">never taxed at withdrawal</div></div>' +
+    '<div class="result-card"><div class="card-label">Est. Tax Savings</div><div class="card-value">' + fmt(growth * 0.22) + '</div><div class="card-sub">vs. taxable (22% est.)</div></div>';
+
+  var tableRows = rows.map(function(r, i) {
+    return '<tr' + (i === rows.length - 1 ? ' class="highlight"' : '') + '>' +
+      '<td>Age ' + r.age + '</td><td>Year ' + r.yr + '</td>' +
+      '<td style="color:var(--text)">' + fmt(r.value) + '</td>' +
+      '<td>' + fmt(r.contrib) + '</td>' +
+      '<td style="color:var(--accent2)">' + fmt(r.value - r.contrib) + '</td></tr>';
+  }).join('');
+
+  document.getElementById('roth-table-wrap').innerHTML =
+    '<p style="font-size:0.62rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-dim);margin-bottom:0.75rem">// Growth Milestones</p>' +
+    '<div class="table-wrap"><table class="growth-table"><thead><tr><th>Age</th><th>Year</th><th>Balance</th><th>Contributed</th><th>Growth</th></tr></thead><tbody>' + tableRows + '</tbody></table></div>';
+
+  document.getElementById('roth-results').classList.add('show');
+};
+</script>
+</body>
+</html>
